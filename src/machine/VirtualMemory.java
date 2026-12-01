@@ -1,6 +1,6 @@
 package machine;
 
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.Random;
 
 import exception.MemoryIndexException;
 import exception.OutOfMemoryException;
@@ -15,11 +15,14 @@ import exception.ProtectedAddressException;
 public class VirtualMemory {
     private int[] words;
 
+    private Random rand;
+
     /**
      * Allocates the virtual memory.
      */
     public VirtualMemory() {
         words = new int[SystemConfig.MEMORY_WORDS];
+        rand = new Random();
     }
 
     /**
@@ -42,7 +45,7 @@ public class VirtualMemory {
      * Updates all values that change per-tick.
      */
     public void tick() {
-        words[SystemConfig.RAND_ADDR] = ThreadLocalRandom.current().nextInt();
+        words[SystemConfig.RAND_ADDR] = rand.nextInt();
     }
 
     /**
@@ -91,5 +94,14 @@ public class VirtualMemory {
     public void write(int address, int value)
             throws MemoryIndexException, ProtectedAddressException {
         write(address, value, true);
+    }
+
+    /**
+     * Seeds the RNG.
+     * 
+     * @param seed An integer seed (since Stanley/Penguin is 32-bit).
+     */
+    public void seedRand(int seed) {
+        rand.setSeed(seed);
     }
 }

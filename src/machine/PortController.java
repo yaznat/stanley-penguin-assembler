@@ -52,7 +52,7 @@ public class PortController {
             case Port.PRINT_RAW -> System.out.println(value);
             case Port.PRINT_ASCII -> System.out.print((char) value);
             case Port.FILE_REQUEST -> handleFileRequest(value, memory);
-
+            case Port.SEED_RAND -> memory.seedRand(value);
             // Default: do nothing
         }
     }
