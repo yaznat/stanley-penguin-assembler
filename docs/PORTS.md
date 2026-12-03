@@ -36,7 +36,7 @@ Unspecified ports will retain their default IDs unless overwritten, in which cas
 
 **Accepts:** WRITE
 
-**Functionality:** Following a structured request, loads a raw text file (.txt, .csv, etc.) into memory. 
+**Functionality:** Following a structured request, loads a raw text file (.txt, .csv, etc.) into memory.
 
 **Request Format:**
 
@@ -57,3 +57,18 @@ request_addr: req_0
 ```
 
 **Note:** this implementation is inefficient: it loads UTF-8 bytes into individual 4-byte words. This is subject to change in a future version.
+
+### 0x14 - SEED_RAND
+
+**Accepts:** WRITE
+
+**Functionality:** Seeds the random number generator with the value stored in the accumulator.
+
+**Usage:**
+
+```asm
+SEED: 42
+
+      LOAD   SEED
+      WRITE  0x14
+```
