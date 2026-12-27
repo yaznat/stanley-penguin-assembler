@@ -4,11 +4,7 @@ import java.util.HashMap;
 import java.util.Locale;
 
 import assembler.Assembler;
-import exception.MemoryIndexException;
-import exception.OutOfMemoryException;
-import exception.PortInUseException;
-import exception.ProgramIndexException;
-import exception.ProtectedAddressException;
+import exception.*;
 import io.EggReader;
 import machine.Machine;
 import machine.Port;
@@ -86,13 +82,15 @@ public class Main {
             }
         }
 
-        EggReader reader = new EggReader();
-        int[] programWords = reader.readPayload(input);
-
         try {
+            EggReader reader = new EggReader();
+            int[] programWords = reader.readPayload(input);
             Machine machine = new Machine(portMapping);
             machine.execute(programWords);
-        } catch(PortInUseException e) {
+        } catch (CorruptedEggException e) {
+            System.err.println(e.getMessage());
+            System.exit(1);
+        } catch (PortInUseException e) {
             System.err.println(e.getMessage());
             System.exit(1);
         } catch (MemoryIndexException e) {

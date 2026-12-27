@@ -17,4 +17,9 @@ public final class EggFormat {
      * Entry point for code execution (relative to payload start).
      */
     public static final int ENTRY_POINT = 0;
+
+    /**
+     * Number of bytes in {@code .egg} file header.
+     */
+    public static final int HEADER_BYTES = 12;
 }
