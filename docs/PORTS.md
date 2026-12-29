@@ -24,7 +24,7 @@ Unspecified ports will retain their default IDs unless overwritten, in which cas
 
 **Accepts:** WRITE
 
-**Functionality:** Prints accumulator value as an integer, then flushes the line.
+**Functionality:** Prints accumulator value as an integer. Does not flush.
 
 ### 0x01 - PRINT_ASCII
 

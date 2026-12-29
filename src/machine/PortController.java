@@ -51,7 +51,7 @@ public class PortController {
         if (lookup == null)
             return;
         switch (lookup) {
-            case Port.PRINT_RAW -> System.out.println(value);
+            case Port.PRINT_RAW -> System.out.print(value);
             case Port.PRINT_ASCII -> System.out.print((char) value);
             case Port.FILE_REQUEST -> handleFileRequest(value, memory);
             case Port.SEED_RAND -> memory.seedRand(value);
