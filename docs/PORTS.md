@@ -32,6 +32,23 @@ Unspecified ports will retain their default IDs unless overwritten, in which cas
 
 **Functionality:** Prints accumulator value as ASCII. Does not flush.
 
+### 0x02 - TERMINAL_INPUT
+
+**Accepts:** WRITE
+
+**Functionality:** Following a structured request, loads terminal input into memory as a null-terminated string.
+
+**Request Format:**
+
+```
+request_addr: req_0
+
+       req_0: 100         ; destination address (input content will start at address 100)
+       req_1: 50          ; buffer size (truncates after 50 characters)
+```
+
+**Note:** this implementation is inefficient: it loads UTF-8 bytes into individual 4-byte words. This is subject to change in a future version.
+
 ### 0x0A - FILE_REQUEST
 
 **Accepts:** WRITE
@@ -44,7 +61,7 @@ Unspecified ports will retain their default IDs unless overwritten, in which cas
 request_addr: req_0
 
        req_0: str_ptr     ; file path (pointer to null-terminated string)
-       req_1: 100         ; destination address (file content will start here)
+       req_1: 100         ; destination address (file content will start at address 100)
        req_2: 0           ; status (written by Java -> 0 = ok, 1 = error)
        req_3: 0           ; number of words loaded (written by Java)
 ```

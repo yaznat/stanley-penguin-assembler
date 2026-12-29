@@ -6,6 +6,7 @@ import java.util.BitSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map.Entry;
+import java.util.Scanner;
 
 import exception.PortInUseException;
 import io.FileReader;
@@ -15,6 +16,7 @@ import io.FileReader;
  */
 public class PortController {
     private HashMap<Integer, Port> portLookup;
+    private Scanner scanner;
 
     /**
      * Constructs the controller.
@@ -34,8 +36,8 @@ public class PortController {
      * @return An integer value read from the port.
      */
     public int read(int id) {
-        // TODO: implement
-        return 0;
+        // Not yet required by ports
+        return -1;
     }
 
     /**
@@ -53,7 +55,7 @@ public class PortController {
             case Port.PRINT_ASCII -> System.out.print((char) value);
             case Port.FILE_REQUEST -> handleFileRequest(value, memory);
             case Port.SEED_RAND -> memory.seedRand(value);
-            // Default: do nothing
+            case Port.TERMINAL_INPUT -> handleInputRequest(value, memory);
         }
     }
 
@@ -75,6 +77,22 @@ public class PortController {
         } catch (IOException e) {
             memory.write(address + 2, 1); // error status
         }
+    }
+
+    private void handleInputRequest(int address, VirtualMemory memory) {
+        int destAddr = memory.read(address);
+        int charLimit = memory.read(address + 1);
+
+        if (scanner == null) {
+            scanner = new Scanner(System.in);
+        }
+
+        String input = scanner.nextLine();
+        int endIdx = Math.min(input.length(), charLimit - 1);
+        for (int i = 0; i < endIdx; i++) {
+            memory.write(destAddr++, (int) input.charAt(i));
+        }
+        memory.write(destAddr, 0); // null termination
     }
 
     private String parseNullTerminatedString(int address, VirtualMemory memory) {
