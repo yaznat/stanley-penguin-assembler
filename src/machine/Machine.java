@@ -43,16 +43,13 @@ public class Machine {
      */
     public void execute(int[] programWords) throws MemoryIndexException,
             OutOfMemoryException, ProgramIndexException, ProtectedAddressException {
-        // Restart IP
-        memory.write(SystemConfig.IP_ADDR, 0, false);
-
         // Load the program into memory
         int nextFreeAddress = memory.loadProgram(programWords);
 
         while (true) {
             memory.tick();
 
-            int instructionPointer = memory.read(SystemConfig.IP_ADDR);
+            int instructionPointer = memory.getIP();
 
             if (instructionPointer >= nextFreeAddress) {
                 return;
@@ -64,9 +61,8 @@ public class Machine {
             // Decode
             DecodedInstruction instruction = new DecodedInstruction(instructionWord);
 
-            // Increment IP
-            instructionPointer++;
-            setIP(instructionPointer);
+            // Increment instruction pointer
+            instructionPointer = memory.incrementIP();
 
             // Resolve operand
             ResolvedAddress address = new ResolvedAddress(memory, instruction.operand(), instruction.isDereference());
@@ -100,20 +96,10 @@ public class Machine {
         }
     }
 
-    /**
-     * Update the instruction pointer in virtual memory.
-     * 
-     * @param value The value to set.
-     */
-    private void setIP(int value) {
-        boolean restricted = false;
-        memory.write(SystemConfig.IP_ADDR, value, restricted);
-    }
-
     private void conditionalJump(int address, int nextFreeAddress, boolean shouldJump) {
         if (shouldJump) {
             validateJump(address, nextFreeAddress);
-            setIP(address);
+            memory.setIP(address);
         }
     }
 

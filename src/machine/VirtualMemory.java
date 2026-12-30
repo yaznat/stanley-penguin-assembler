@@ -35,9 +35,10 @@ public class VirtualMemory {
      */
     public int loadProgram(int[] programWords) throws OutOfMemoryException {
         if (programWords.length > words.length - SystemConfig.PROTECTED_WORD_COUNT) {
-            throw new OutOfMemoryException("Program too long.");
+            throw new OutOfMemoryException("Program length exceeds system memory.");
         }
         System.arraycopy(programWords, 0, words, 0, programWords.length);
+        setIP(0);
         return programWords.length;
     }
 
@@ -65,27 +66,6 @@ public class VirtualMemory {
     /**
      * Stores a value in memory.
      * 
-     * @param address    The location to store the value at.
-     * @param value      The value to store.
-     * @param restricted Whether to disallow writes to protected memory.
-     * @throws MemoryIndexException      If the provided index is invalid.
-     * @throws ProtectedAddressException If writing to a protected address in
-     *                                   restricted mode.
-     */
-    public void write(int address, int value, boolean restricted)
-            throws MemoryIndexException, ProtectedAddressException {
-        if (address < 0 || address >= words.length) {
-            throw new MemoryIndexException(address);
-        }
-        if (restricted && address >= SystemConfig.BEGIN_PROTECTED_ADDR) {
-            throw new ProtectedAddressException(address);
-        }
-        words[address] = value;
-    }
-
-    /**
-     * Stores a value in memory.
-     * 
      * @param address The location to store the value at.
      * @param value   The value to store.
      * @throws MemoryIndexException      If the provided index is invalid.
@@ -93,7 +73,38 @@ public class VirtualMemory {
      */
     public void write(int address, int value)
             throws MemoryIndexException, ProtectedAddressException {
-        write(address, value, true);
+        if (address < 0 || address >= words.length) {
+            throw new MemoryIndexException(address);
+        }
+        if (address >= SystemConfig.BEGIN_PROTECTED_ADDR) {
+            throw new ProtectedAddressException(address);
+        }
+        words[address] = value;
+    }
+
+    /**
+     * @return The value of the instruction pointer.
+     */
+    public int getIP() {
+        return words[SystemConfig.IP_ADDR];
+    }
+
+    /**
+     * Sets the instruction pointer.
+     * 
+     * @param value The value to set.
+     */
+    public void setIP(int value) {
+        words[SystemConfig.IP_ADDR] = value;
+    }
+
+    /**
+     * Increments the instruction pointer.
+     * 
+     * @return The new value.
+     */
+    public int incrementIP() {
+        return ++words[SystemConfig.IP_ADDR];
     }
 
     /**
