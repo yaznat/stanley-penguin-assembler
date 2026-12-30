@@ -5,8 +5,10 @@ package machine;
  */
 public enum Port {
     PRINT_RAW(0x00),
-    PRINT_ASCII(0x01),
-    TERMINAL_INPUT(0x02),
+    PRINTLN_RAW(0x01),
+    PRINT_ASCII(0x02),
+    PRINTLN_ASCII(0x03),
+    STDIN(0x04),
     FILE_REQUEST(0x0A),
     SEED_RAND(0x14);
 

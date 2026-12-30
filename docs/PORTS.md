@@ -26,13 +26,25 @@ Unspecified ports will retain their default IDs unless overwritten, in which cas
 
 **Functionality:** Prints accumulator value as an integer. Does not flush.
 
-### 0x01 - PRINT_ASCII
+### 0x01 - PRINTLN_RAW
+
+**Accepts:** WRITE
+
+**Functionality:** Prints accumulator value as an integer, then flushes the line.
+
+### 0x02 - PRINT_ASCII
 
 **Accepts:** WRITE
 
 **Functionality:** Prints accumulator value as ASCII. Does not flush.
 
-### 0x02 - TERMINAL_INPUT
+### 0x03 - PRINTLN_ASCII
+
+**Accepts:** WRITE
+
+**Functionality:** Prints accumulator value as ASCII, then flushes the line.
+
+### 0x04 - STDIN
 
 **Accepts:** WRITE
 
