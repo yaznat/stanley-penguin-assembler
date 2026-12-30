@@ -27,4 +27,5 @@ The Stanley/Penguin is **Big Endian**.
 - [MEMORY.md](./MEMORY.md) — read about how memory is accessed and partioned
 - [PORTS.md](./PORTS.md) — see a table of ports and their functionalities
 - [SYNTAX.md](./SYNTAX.md) - see a comprehensive syntax guide
-- [FILE_FORMATS.MD](./FILE_FORMATS.md) - read about the formats of `.peng` and `.egg` files
+- [FILE_FORMATS.md](./FILE_FORMATS.md) - read about the formats of `.peng` and `.egg` files
+- [COMMAND_LINE_ARGUMENTS.md](./COMMAND_LINE_ARGUMENTS.md) - read about how command line arguments are passed to the Stanley/Penguin machine

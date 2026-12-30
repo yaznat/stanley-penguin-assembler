@@ -25,7 +25,7 @@ public class Assembler {
      *         {@code false}.
      * @throws IOException If the provided file doesn't exist.
      */
-    public boolean assemble(String filepath, String outpath) throws IOException {
+    public void assemble(String filepath, String outpath) throws IOException, OverflowException, SyntaxException {
         Path file = Path.of(filepath);
         String fileContent = Files.readString(file);
         String[] lines = fileContent.split("\n", -1);
@@ -34,17 +34,8 @@ public class Assembler {
         Parser parser = new Parser();
         EggWriter writer = new EggWriter();
 
-        try {
-            List<Token> tokens = lexer.lex(lines);
-            List<Integer> words = parser.parse(tokens, lines);
-            writer.saveBinary(words, outpath);
-            return true;
-        } catch (SyntaxException e) {
-            System.err.println(e.getMessage());
-        } catch (OverflowException e) {
-            System.err.println(e.getMessage());
-        }
-
-        return false;
+        List<Token> tokens = lexer.lex(lines);
+        List<Integer> words = parser.parse(tokens, lines);
+        writer.saveBinary(words, outpath);
     }
 }

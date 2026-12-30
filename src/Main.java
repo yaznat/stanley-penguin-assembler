@@ -44,6 +44,11 @@ public class Main {
         }
 
         String input = args[1];
+        if (!input.endsWith(".peng")) {
+            throw new IllegalArgumentException(
+                    "Input file must have .peng extension.");
+        }
+
         String output = input.replaceFirst("\\.peng$", ".egg");
 
         for (int i = 2; i < args.length; i++) {
@@ -55,54 +60,59 @@ public class Main {
             }
         }
 
-        Assembler assembler = new Assembler();
+        if (input.equals(output)) {
+            throw new IllegalArgumentException(
+                    "Disallowed: output file path matches input and would overwrite the source file.");
+        }
 
-        if (!assembler.assemble(input, output)) {
+        Assembler assembler = new Assembler();
+        try {
+            assembler.assemble(input, output);
+        } catch (SyntaxException | OverflowException e) {
+            System.err.println(e.getMessage());
             System.exit(1);
         }
+
     }
 
     private static void hatch(String[] args) throws IOException {
         if (args.length < 2) {
             throw new IllegalArgumentException(
-                    "Usage: stanley hatch <file.egg> [--map_ports PORT=ADDRESS ...]");
+                    "Usage: stanley hatch <file.egg> [--map_ports PORT=ADDRESS ...] [-- ARG ...]");
         }
 
         String input = args[1];
 
         HashMap<Port, Integer> portMapping = new HashMap<>();
+        int programArgsStart = args.length; // default: no program arguments
 
-        // Parse optional arguments
+        // Parse stanley's options, stopping at "--"
         for (int i = 2; i < args.length; i++) {
-            if (args[i].equals("--map_ports")) {
+            if (args[i].equals("--")) {
+                programArgsStart = i + 1;
+                break;
+            } else if (args[i].equals("--map_ports")) {
                 i = mapPorts(args, i + 1, portMapping);
             } else {
                 throw new IllegalArgumentException(
-                        "Unknown argument: " + args[i]);
+                        "Unknown argument: " + args[i]
+                                + ". Program arguments must come after '--'.");
             }
         }
+
+        // argv[0] is the program name, followed by everything after "--"
+        int programArgCount = args.length - programArgsStart;
+        String[] argv = new String[programArgCount + 1];
+        argv[0] = input;
+        System.arraycopy(args, programArgsStart, argv, 1, programArgCount);
 
         try {
             EggReader reader = new EggReader();
             int[] programWords = reader.readPayload(input);
             Machine machine = new Machine(portMapping);
-            machine.execute(programWords);
-        } catch (CorruptedEggException e) {
-            System.err.println(e.getMessage());
-            System.exit(1);
-        } catch (PortInUseException e) {
-            System.err.println(e.getMessage());
-            System.exit(1);
-        } catch (MemoryIndexException e) {
-            System.err.println(e.getMessage());
-            System.exit(1);
-        } catch (ProgramIndexException e) {
-            System.err.println(e.getMessage());
-            System.exit(1);
-        } catch (ProtectedAddressException e) {
-            System.err.println(e.getMessage());
-            System.exit(1);
-        } catch (OutOfMemoryException e) {
+            machine.execute(programWords, argv);
+        } catch (CorruptedEggException | PortInUseException | MemoryIndexException | ProgramIndexException
+                | ProtectedAddressException | OutOfMemoryException e) {
             System.err.println(e.getMessage());
             System.exit(1);
         }
@@ -150,7 +160,7 @@ public class Main {
                                 + ". Use 'stanley --ports' to see available ports.");
             }
 
-            // Parse address.
+            // Parse address
             int address = parseAddress(assignment[1]);
 
             portMapping.put(port, address);
@@ -211,7 +221,7 @@ public class Main {
 
                 Usage:
                   stanley nest <file.peng> [-o output.egg]
-                  stanley hatch <file.egg> [--map_ports PORT=ADDRESS ...]
+                  stanley hatch <file.egg> [--map_ports PORT=ADDRESS ...] [-- ARG ...]
                   stanley --ports
                   stanley --help
 
@@ -228,6 +238,9 @@ public class Main {
                 Port mapping examples:
                   --map_ports PRINT_RAW=1
                   --map_ports PRINT_RAW=1 FILE_REQUEST=0xFF
+                  
+                Program argument example:
+                  stanley hatch game.egg --map_ports PRINT_RAW=1 -- alice 42
                 """);
     }
 }

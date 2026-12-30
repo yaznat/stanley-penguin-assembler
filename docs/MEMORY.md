@@ -25,8 +25,9 @@ Attempting to write to a protected address results in a **Protected Address Erro
 
 Each protected address is mapped to a symbol:
 
-| Symbol    | Description                                                                           |
-| :-------- | :------------------------------------------------------------------------------------ |
-| IP_ADDR   | Stores the current value of the instruction pointer. **Increments before execution.** |
-| RAND_ADDR | Stores a random integer. **Updates per tick.**                                        |
-| ...       | Future versions will bring more symbols.                                              |
+| Symbol    | Description                                                                                          |
+| :-------- | :--------------------------------------------------------------------------------------------------- |
+| IP_ADDR   | Stores the current value of the instruction pointer. **Increments before execution.**                |
+| RAND_ADDR | Stores a random integer. **Updates per tick.**                                                       |
+| ARGC      | The number of command line arguments - see [COMMAND_LINE_ARGUMENTS.md](./COMMAND_LINE_ARGUMENTS.md)  |
+| ARGV      | The address of the argv pointer table - see [COMMAND_LINE_ARGUMENTS.md](./COMMAND_LINE_ARGUMENTS.md) |

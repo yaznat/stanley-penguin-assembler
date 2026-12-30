@@ -33,12 +33,20 @@ public class VirtualMemory {
      * @throws OutOfMemoryException If the program length exceeds the virtual
      *                              memory.
      */
-    public int loadProgram(int[] programWords) throws OutOfMemoryException {
+    public int loadProgram(int[] programWords, String[] argv) throws OutOfMemoryException {
         if (programWords.length > words.length - SystemConfig.PROTECTED_WORD_COUNT) {
             throw new OutOfMemoryException("Program length exceeds system memory.");
         }
+
+        // Copy program into memory
         System.arraycopy(programWords, 0, words, 0, programWords.length);
+
+        // Restart instruction pointer
         setIP(0);
+
+        // Load in command line arguments
+        storeArgs(argv);
+
         return programWords.length;
     }
 
@@ -114,5 +122,42 @@ public class VirtualMemory {
      */
     public void seedRand(int seed) {
         rand.setSeed(seed);
+    }
+
+    /**
+     * Stores command line arguments in memory.
+     * Format:
+     * <ul>
+     * <li><b>ARGC:</b> standard.
+     * <li><b>ARGV:</b> stores address of a pointer table containing pointers to
+     * each argument. Arguments are stored as null-terminated strings in a
+     * contiguous sequence.
+     * </ul>
+     * 
+     * @param argv Command line arguments to store.
+     */
+    private void storeArgs(String[] argv) {
+        // Store argc
+        words[SystemConfig.ARGC] = argv.length;
+        
+        // Copy arguments into memory
+        int offset = 0;
+        int[] pointerTable = new int[argv.length];
+
+        for (int i = argv.length - 1; i >= 0; i--) {
+            write(SystemConfig.BEGIN_PROTECTED_ADDR - ++offset, 0); // null character
+            for (int j = argv[i].length() - 1; j >= 0; j--) {
+                write(SystemConfig.BEGIN_PROTECTED_ADDR - ++offset, (int) argv[i].charAt(j));
+            }
+            pointerTable[i] = SystemConfig.BEGIN_PROTECTED_ADDR - offset;
+        }
+
+        // Store pointer table
+        for (int i = pointerTable.length - 1; i >= 0; i--) {
+            write(SystemConfig.BEGIN_PROTECTED_ADDR - ++offset, pointerTable[i]);
+        }
+
+        // Store argv pointer
+        words[SystemConfig.ARGV] = SystemConfig.BEGIN_PROTECTED_ADDR - offset;
     }
 }

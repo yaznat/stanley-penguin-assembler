@@ -24,14 +24,24 @@ public class SystemConfig {
     public static final int BEGIN_PROTECTED_ADDR = MEMORY_WORDS - PROTECTED_WORD_COUNT - 1;
 
     /**
-     * The location of the instruction pointer in virtual memory.
+     * The address of the instruction pointer in virtual memory.
      */
-    public static final int IP_ADDR = BEGIN_PROTECTED_ADDR + 0x0;
+    public static final int IP_ADDR = BEGIN_PROTECTED_ADDR;
 
     /**
-     * The location of the per-tick random value in virtual memory.
+     * The address of the per-tick random value in virtual memory.
      */
-    public static final int RAND_ADDR = BEGIN_PROTECTED_ADDR + 0x1;
+    public static final int RAND_ADDR = BEGIN_PROTECTED_ADDR + 1;
+
+    /**
+     * The address of the program argument count in virtual memory.
+     */
+    public static final int ARGC = BEGIN_PROTECTED_ADDR + 2;
+
+    /**
+     * The address of the program argument pointer in virtual memory.
+     */
+    public static final int ARGV = BEGIN_PROTECTED_ADDR + 3;
 
     /**
      * Maps a raw string value to a reserved integer address.
@@ -43,6 +53,8 @@ public class SystemConfig {
         return switch (s) {
             case "IP_ADDR" -> IP_ADDR;
             case "RAND_ADDR" -> RAND_ADDR;
+            case "ARGC" -> ARGC;
+            case "ARGV" -> ARGV;
             default -> null;
         };
     }

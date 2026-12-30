@@ -41,10 +41,10 @@ public class Machine {
      * 
      * @param programWords A sequence of program words as integers.
      */
-    public void execute(int[] programWords) throws MemoryIndexException,
+    public void execute(int[] programWords, String[] argv) throws MemoryIndexException,
             OutOfMemoryException, ProgramIndexException, ProtectedAddressException {
         // Load the program into memory
-        int nextFreeAddress = memory.loadProgram(programWords);
+        int nextFreeAddress = memory.loadProgram(programWords, argv);
 
         while (true) {
             memory.tick();
