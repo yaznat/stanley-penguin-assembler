@@ -6,8 +6,8 @@ import java.util.Locale;
 import assembler.Assembler;
 import exception.*;
 import io.EggReader;
-import machine.Machine;
 import machine.Port;
+import machine.StanleySimulator;
 
 public class Main {
 
@@ -109,8 +109,8 @@ public class Main {
         try {
             EggReader reader = new EggReader();
             int[] programWords = reader.readPayload(input);
-            Machine machine = new Machine(portMapping);
-            machine.execute(programWords, argv);
+            StanleySimulator sim = new StanleySimulator(portMapping);
+            sim.execute(programWords, argv);
         } catch (CorruptedEggException | PortInUseException | MemoryIndexException | ProgramIndexException
                 | ProtectedAddressException | OutOfMemoryException e) {
             System.err.println(e.getMessage());

@@ -6,5 +6,5 @@ public enum TokenType {
     INTEGER,
     INSTRUCTION,
     DEREFERENCE,
-    NEWLINE,
+    NEWLINE;
 }
